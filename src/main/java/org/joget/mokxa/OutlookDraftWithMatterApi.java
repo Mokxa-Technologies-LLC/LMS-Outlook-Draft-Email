@@ -103,19 +103,19 @@ public class OutlookDraftWithMatterApi extends ApiPluginAbstract {
             // 1. Get access token from database
             String accessToken = getAccessTokenFromDatabase(userEmail);
             if (accessToken == null) {
-                return new ApiResponse(401, "No valid access token found for user: " + userEmail);
+                return new ApiResponse(401, "Your microsoft account is not connected. Please login with the correct credentials and try again.");
             }
 
             // 2. Build extended property ID
             String extendedPropId = buildExtendedPropertyId(extendedPropertyGuid, extendedPropertyName);
             if (extendedPropId == null) {
-                return new ApiResponse(400, "Invalid extended property GUID or name");
+                return new ApiResponse(400, "Matter ID not found.");
             }
 
             // 3. Create draft email via Graph API
             String draftJson = createDraftEmail(accessToken, toEmail, subject, body, extendedPropId, matterId);
             if (draftJson == null) {
-                return new ApiResponse(500, "Failed to create draft email. Check Graph API response.");
+                return new ApiResponse(500, "Failed to draft email.");
             }
 
             // 4. Parse response to get webLink and other metadata
@@ -171,7 +171,7 @@ public class OutlookDraftWithMatterApi extends ApiPluginAbstract {
             String sql = "SELECT access_token_debug, expires_at " +
                     "FROM graph_auth " +
                     "WHERE status = 'ACTIVE' " +
-                    "AND (joget_username = ? OR ms_upn = ?) " +
+                    "AND (ms_upn = ? OR joget_username = ?) " +
                     "LIMIT 1";
             ps = conn.prepareStatement(sql);
             ps.setString(1, userIdentifier);
